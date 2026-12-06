@@ -1,0 +1,60 @@
+import { cacheTag } from "next/cache";
+import type { Metadata } from "next";
+import { supabasePublic } from "@/lib/supabase/public";
+
+type SeoPage =
+  | "home"
+  | "about"
+  | "services"
+  | "solutions"
+  | "contact"
+  | "blog";
+
+const SITE_URL = "https://maethor.online";
+
+const pagePaths: Record<SeoPage, string> = {
+  home: "",
+  about: "/about",
+  services: "/services",
+  solutions: "/solutions",
+  contact: "/contact",
+  blog: "/blog",
+};
+
+export async function getPageMetadata(
+  page: SeoPage,
+  fallback: { title: string; description: string },
+  isArabic = false
+): Promise<Metadata> {
+  "use cache";
+  cacheTag("site-settings");
+
+  const titleKey = `${page}_meta_title${isArabic ? "_ar" : ""}`;
+  const descriptionKey = `${page}_meta_description${isArabic ? "_ar" : ""}`;
+
+  const { data } = await supabasePublic
+    .from("site_settings")
+    .select("setting_key, setting_value")
+    .in("setting_key", [titleKey, descriptionKey]);
+
+  const settings = Object.fromEntries(
+    (data || []).map((item) => [item.setting_key, item.setting_value])
+  );
+
+  const englishPath = pagePaths[page] || "/";
+  const arabicPath = page === "home" ? "/ar" : `/ar${pagePaths[page]}`;
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: settings[titleKey]?.trim() || fallback.title,
+    description: settings[descriptionKey]?.trim() || fallback.description,
+    alternates: {
+      canonical: isArabic ? arabicPath : englishPath,
+      languages: {
+        en: englishPath,
+        ar: arabicPath,
+        "x-default": englishPath,
+      },
+    },
+  };
+}
