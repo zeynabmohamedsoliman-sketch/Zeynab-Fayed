@@ -117,7 +117,6 @@ export default async function ArabicServiceDetailPage({
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-28 md:pt-28">
         <div className="mb-12 flex items-center justify-between">
           <Link href="/ar/services" className="text-sm text-[#777970] hover:text-[#20221F]">← جميع الخدمات</Link>
-          <Link href={`/services/${slug}`} className="text-sm text-[#777970] hover:text-[#20221F]">English</Link>
         </div>
         <div className="max-w-4xl">
           <p className="mb-6 text-sm font-semibold tracking-widest text-[#829B27]">الخدمة {service.number}</p>
