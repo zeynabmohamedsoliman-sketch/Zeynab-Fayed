@@ -18,6 +18,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://maethor.online"),
   title: {
     default: "MAETHOR | Intelligent Digital Solutions",
     template: "%s | MAETHOR",

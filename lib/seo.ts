@@ -45,7 +45,6 @@ export async function getPageMetadata(
   const arabicPath = page === "home" ? "/ar" : `/ar${pagePaths[page]}`;
 
   return {
-    metadataBase: new URL(SITE_URL),
     title: settings[titleKey]?.trim() || fallback.title,
     description: settings[descriptionKey]?.trim() || fallback.description,
     alternates: {

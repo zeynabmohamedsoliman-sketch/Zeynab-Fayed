@@ -56,6 +56,7 @@ export default function Footer() {
           socialPlatforms.map((item) => item.key)
         );
 
+
       const links: Record<string, string> = {};
 
       data?.forEach((item) => {

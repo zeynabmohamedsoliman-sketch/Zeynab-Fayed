@@ -76,7 +76,6 @@ export async function generateMetadata({
   const description = service.seo_description_ar || service.description_ar || service.description;
 
   return {
-    metadataBase: new URL("https://maethor.online"),
       title,
     description,
     alternates: {

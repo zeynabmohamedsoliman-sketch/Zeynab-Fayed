@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .single();
 
   return {
-      metadataBase: new URL("https://maethor.online"),
       alternates: {
         canonical: `/blog/${slug}`,
         languages: article?.slug_ar
