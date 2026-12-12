@@ -196,30 +196,32 @@ export default function SettingsPage() {
   }
 
   async function saveSettings() {
-    setSaving(true);
-    setMessage("");
-    setError("");
+  setSaving(true);
+  setMessage("");
+  setError("");
 
-    const rows = settingFields.map((field) => ({
-      setting_key: field.key,
-      setting_value: settings[field.key],
-      updated_at: new Date().toISOString(),
-    }));
+  try {
+    for (const field of settingFields) {
+      const { error } = await supabase
+        .from("site_settings")
+        .update({
+          setting_value: settings[field.key],
+          updated_at: new Date().toISOString(),
+        })
+        .eq("setting_key", field.key);
 
-    const { error } = await supabase
-      .from("site_settings")
-      .upsert(rows, { onConflict: "setting_key" });
-
-    if (error) {
-      setError(error.message);
-    } else {
-      setMessage("Settings saved successfully.");
+      if (error) throw error;
     }
 
+    setMessage("Settings saved successfully.");
+  } catch (error) {
+    setError(error instanceof Error ? error.message : "Failed to save settings.");
+  } finally {
     setSaving(false);
   }
+}
 
-  return (
+return (
     <AdminGuard>
       <main className="min-h-screen bg-[#F7F7F3] px-5 py-8 text-[#20221F] md:px-10">
         <div className="mx-auto max-w-4xl">

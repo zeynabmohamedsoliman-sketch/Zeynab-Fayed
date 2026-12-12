@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { createServiceSchema, createArticleSchema, createBreadcrumbSchema, createFaqSchema } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -82,6 +84,21 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
 
   return (
     <main className="min-h-screen bg-[#F7F7F2] text-[#20221F]">
+      <JsonLd data={createServiceSchema({
+        name: service.headline || service.title,
+        description: service.description || "",
+        slug: service.slug,
+        language: "en",
+      })} />
+      {faqs.length > 0 && (
+        <JsonLd data={createFaqSchema(faqs, "en")} />
+      )}
+      <JsonLd data={createBreadcrumbSchema([
+        { name: "Home", url: "https://maethor.online/" },
+        { name: "Services", url: "https://maethor.online/services" },
+        { name: service.title, url: `https://maethor.online/services/${service.slug}` },
+      ])} />
+
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-24 md:pb-28 md:pt-32">
         <Link href="/services" className="mb-12 inline-flex text-sm text-[#777970] hover:text-[#20221F]">← All Services</Link>
         <div className="max-w-4xl">

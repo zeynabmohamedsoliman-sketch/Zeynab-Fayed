@@ -2,7 +2,50 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { Buffer } from "node:buffer";
 
-const ADMIN_EMAIL = "maethor4ai@gmail.com";
+type Role =
+  | "owner"
+  | "admin"
+  | "finance"
+  | "department_manager"
+  | "employee"
+  | "client";
+
+const ROLE_HOME: Record<Role, string> = {
+  owner: "/admin",
+  admin: "/admin",
+  finance: "/finance",
+  department_manager: "/employee",
+  employee: "/employee",
+  client: "/client",
+};
+
+function copyCookies(
+  source: NextResponse,
+  destination: NextResponse
+) {
+  source.cookies.getAll().forEach((cookie) => {
+    destination.cookies.set(cookie);
+  });
+
+  return destination;
+}
+
+function redirectWithCookies(
+  request: NextRequest,
+  response: NextResponse,
+  pathname: string,
+  params?: Record<string, string>
+) {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = "";
+
+  Object.entries(params ?? {}).forEach(([key, value]) => {
+    url.searchParams.set(key, value);
+  });
+
+  return copyCookies(response, NextResponse.redirect(url));
+}
 
 export async function proxy(request: NextRequest) {
   // MAETHOR preview password protection
@@ -14,25 +57,50 @@ export async function proxy(request: NextRequest) {
     });
   }
 
-  const expected = `Basic ${Buffer.from(`maethor:${password}`).toString("base64")}`;
+  const expected = `Basic ${Buffer.from(
+    `maethor:${password}`
+  ).toString("base64")}`;
+
   const supplied = request.headers.get("authorization");
 
   if (supplied !== expected) {
-    return new NextResponse("MAETHOR Preview — Password Required", {
+    return new NextResponse("MAETHOR Preview - Password Required", {
       status: 401,
       headers: {
-        "WWW-Authenticate": 'Basic realm="MAETHOR Preview", charset="UTF-8"',
+        "WWW-Authenticate":
+          'Basic realm="MAETHOR Preview", charset="UTF-8"',
         "Cache-Control": "no-store",
       },
     });
   }
 
-  // Public website: password accepted
-  if (!request.nextUrl.pathname.startsWith("/admin")) {
+  const pathname = request.nextUrl.pathname;
+
+  const isAdminRoute =
+    pathname === "/admin" || pathname.startsWith("/admin/");
+
+  const isEmployeeRoute =
+    pathname === "/employee" || pathname.startsWith("/employee/");
+
+  const isClientRoute =
+    pathname === "/client" || pathname.startsWith("/client/");
+
+  const isFinanceRoute =
+    pathname === "/finance" || pathname.startsWith("/finance/");
+
+  const isWorkspaceHome = pathname === "/workspace";
+
+  const isPortalRoute =
+    isAdminRoute ||
+    isEmployeeRoute ||
+    isClientRoute ||
+    isFinanceRoute ||
+    isWorkspaceHome;
+
+  if (!isPortalRoute) {
     return NextResponse.next();
   }
 
-  // Preserve existing Supabase admin protection
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -60,47 +128,84 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error: authError,
   } = await supabase.auth.getUser();
 
-  const isLoginPage = request.nextUrl.pathname === "/admin/login";
+  const isAdminLogin = pathname === "/admin/login";
 
-  if (!user) {
-    if (isLoginPage) return response;
+  if (authError || !user) {
+    if (isAdminLogin) return response;
 
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
+    const loginPath = isAdminRoute
+      ? "/admin/login"
+      : "/workspace/login";
 
-    const redirectResponse = NextResponse.redirect(url);
-
-    response.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie);
+    return redirectWithCookies(request, response, loginPath, {
+      next: pathname,
     });
-
-    return redirectResponse;
   }
 
-  const isAuthorized =
-    user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("role, account_status")
+    .eq("id", user.id)
+    .maybeSingle();
 
-  if (!isAuthorized) {
-    if (isLoginPage) return response;
+  console.error(
+    "MAETHOR PROFILE CHECK: " +
+      JSON.stringify({
+        userId: user.id,
+        profileError: profileError?.message ?? null,
+        profile,
+      })
+  );
 
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
-    url.searchParams.set("error", "unauthorized");
+  console.error("MAETHOR PROFILE CHECK", {
+    userId: user.id,
+    profileError: profileError?.message ?? null,
+    profile,
+  });
 
-    const redirectResponse = NextResponse.redirect(url);
+  if (
+    profileError ||
+    !profile ||
+    profile.account_status !== "active" ||
+    !(profile.role in ROLE_HOME)
+  ) {
+    if (isAdminLogin) return response;
 
-    response.cookies.getAll().forEach((cookie) => {
-      redirectResponse.cookies.set(cookie);
-    });
-
-    return redirectResponse;
+    return redirectWithCookies(
+      request,
+      response,
+      "/workspace/login",
+      { error: "profile" }
+    );
   }
 
-  if (isLoginPage) {
-    return NextResponse.redirect(new URL("/admin", request.url));
+  const role = profile.role as Role;
+  const home = ROLE_HOME[role];
+
+  if (isWorkspaceHome) {
+    return redirectWithCookies(request, response, home);
+  }
+
+  if (isAdminLogin) {
+    return redirectWithCookies(request, response, home);
+  }
+
+  const isOwnerOrAdmin = role === "owner" || role === "admin";
+
+  const allowed =
+    (isAdminRoute && isOwnerOrAdmin) ||
+    (isFinanceRoute && (isOwnerOrAdmin || role === "finance")) ||
+    (isEmployeeRoute &&
+      (isOwnerOrAdmin ||
+        role === "employee" ||
+        role === "department_manager")) ||
+    (isClientRoute && (isOwnerOrAdmin || role === "client"));
+
+  if (!allowed) {
+    return redirectWithCookies(request, response, home);
   }
 
   return response;

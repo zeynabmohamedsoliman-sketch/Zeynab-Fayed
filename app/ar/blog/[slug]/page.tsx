@@ -1,3 +1,5 @@
+import { createArticleSchema, createBreadcrumbSchema } from "@/lib/schema";
+import JsonLd from "@/components/JsonLd";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -62,6 +64,20 @@ export default async function ArabicArticlePage({ params }: Props) {
       lang="ar"
       className="min-h-screen bg-[#F7F7F2] text-[#20221F]"
     >
+      <JsonLd data={createArticleSchema({
+        title: article.title_ar,
+        description: article.seo_description_ar || article.excerpt_ar || "",
+        slug: article.slug_ar,
+        publishedAt: article.published_at,
+        image: article.cover_image || undefined,
+        language: "ar",
+      })} />
+      <JsonLd data={createBreadcrumbSchema([
+        { name: "الرئيسية", url: "/" },
+        { name: "المدونة", url: "/ar/blog" },
+        { name: article.title_ar, url: `/ar/blog/${article.slug_ar}` },
+      ])} />
+
       <article className="mx-auto max-w-4xl px-6 pb-28 pt-20 md:pt-28">
         <a
           href="/ar/blog"

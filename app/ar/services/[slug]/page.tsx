@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { createServiceSchema, createArticleSchema, createBreadcrumbSchema, createFaqSchema } from "@/lib/schema";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -113,6 +115,21 @@ export default async function ArabicServiceDetailPage({
 
   return (
     <main dir="rtl" lang="ar" className="min-h-screen bg-[#F7F7F2] text-[#20221F]">
+      <JsonLd data={createServiceSchema({
+        name: service.headline_ar || service.title_ar || service.title,
+        description: service.description_ar || service.description || "",
+        slug: service.slug,
+        language: "ar",
+      })} />
+      {faqs.length > 0 && (
+        <JsonLd data={createFaqSchema(faqs, "ar")} />
+      )}
+      <JsonLd data={createBreadcrumbSchema([
+        { name: "الرئيسية", url: "https://maethor.online/ar" },
+        { name: "الخدمات", url: "https://maethor.online/ar/services" },
+        { name: service.title_ar || service.title, url: `https://maethor.online/ar/services/${service.slug}` },
+      ])} />
+
       <section className="mx-auto max-w-7xl px-6 pb-20 pt-20 md:pb-28 md:pt-28">
         <div className="mb-12 flex items-center justify-between">
           <Link href="/ar/services" className="text-sm text-[#777970] hover:text-[#20221F]">← جميع الخدمات</Link>

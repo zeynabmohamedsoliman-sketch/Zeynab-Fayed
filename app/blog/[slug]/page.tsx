@@ -1,3 +1,5 @@
+import JsonLd from "@/components/JsonLd";
+import { createServiceSchema, createArticleSchema, createBreadcrumbSchema } from "@/lib/schema";
 export const instant = false;
 
 import type { Metadata } from "next";
@@ -57,6 +59,20 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-[#F7F7F2] text-[#20221F]">
+      <JsonLd data={createArticleSchema({
+        title: article.seo_title || article.title,
+        description: article.seo_description || article.excerpt || "",
+        slug: article.slug,
+        publishedAt: article.published_at || undefined,
+        image: article.cover_image || undefined,
+        language: "en",
+      })} />
+      <JsonLd data={createBreadcrumbSchema([
+        { name: "Home", url: "https://maethor.online/" },
+        { name: "Blog", url: "https://maethor.online/blog" },
+        { name: article.title, url: `https://maethor.online/blog/${article.slug}` },
+      ])} />
+
       <article className="mx-auto max-w-4xl px-6 pb-28 pt-20 md:pt-28">
         <a
           href="/blog"

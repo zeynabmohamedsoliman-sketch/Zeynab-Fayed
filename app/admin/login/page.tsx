@@ -24,7 +24,7 @@ export default function AdminLogin() {
     });
 
     if (error) {
-      setError("Invalid email or password. Please try again.");
+      setError(error.message);
       setLoading(false);
       return;
     }

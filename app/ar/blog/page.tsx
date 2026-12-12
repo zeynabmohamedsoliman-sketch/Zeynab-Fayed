@@ -1,3 +1,4 @@
+import JsonLd from "@/components/JsonLd";
 import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -53,7 +54,27 @@ async function BlogArticles() {
 
   return (
     <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-      {articles.map((article) => (
+  <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "مدونة MAETHOR",
+        "url": "https://maethor.online/ar/blog",
+        "inLanguage": "ar",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "MAETHOR",
+          "url": "https://maethor.online"
+        }
+      }} />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://maethor.online/"},
+          {"@type":"ListItem","position":2,"name":"مدونة MAETHOR","item":"https://maethor.online/ar/blog"}
+        ]
+      }} />
+          {articles.map((article) => (
         <article
           key={article.id}
           dir="rtl"
