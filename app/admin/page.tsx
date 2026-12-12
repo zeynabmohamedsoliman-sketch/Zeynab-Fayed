@@ -16,6 +16,8 @@ const menu = [
   { label: "Overview", href: "/admin", icon: "▦" },
   { label: "Leads & Contacts", href: "/admin/leads", icon: "♧" },
   { label: "Clients", href: "/admin/clients", icon: "◉" },
+  { label: "Projects", href: "/admin/projects", icon: "▣" },
+  { label: "Users", href: "/admin/users", icon: "◈" },
   { label: "Blog Manager", href: "/admin/blog", icon: "▤" },
   { label: "Services", href: "/admin/services", icon: "◇" },
   { label: "Analytics", href: "/admin/analytics", icon: "↗" },
