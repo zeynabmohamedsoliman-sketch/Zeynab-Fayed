@@ -20,10 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const english = path || "/";
     const arabic = path ? `/ar${path}` : "/ar";
     const languages = {
-      en: english,
-      ar: arabic,
-      "x-default": english,
-    };
+  en: `${SITE_URL}${english}`,
+  ar: `${SITE_URL}${arabic}`,
+  "x-default": `${SITE_URL}${english}`,
+};
 
     return [
       {
@@ -62,11 +62,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const english = `/services/${service.slug}`;
       const arabic = `/ar/services/${service.slug}`;
       const languages = {
-        en: english,
-        ar: arabic,
-        "x-default": english,
-      };
-
+  en: `${SITE_URL}${english}`,
+  ar: `${SITE_URL}${arabic}`,
+  "x-default": `${SITE_URL}${english}`,
+};
       return [
         {
           url: `${SITE_URL}${english}`,
@@ -89,8 +88,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const english = `/blog/${article.slug}`;
       const arabic = article.slug_ar ? `/ar/blog/${article.slug_ar}` : null;
       const languages = arabic
-        ? { en: english, ar: arabic, "x-default": english }
-        : undefined;
+  ? {
+      en: `${SITE_URL}${english}`,
+      ar: `${SITE_URL}${arabic}`,
+      "x-default": `${SITE_URL}${english}`,
+    }
+  : undefined;
 
       return [
         {
