@@ -48,30 +48,35 @@ function redirectWithCookies(
 }
 
 export async function proxy(request: NextRequest) {
+
   // MAETHOR preview password protection
-  const password = process.env.MAETHOR_PREVIEW_PASSWORD;
+  const isPreview = process.env.VERCEL_ENV === "preview";
 
-  if (!password) {
-    return new NextResponse("Preview protection is not configured.", {
-      status: 503,
-    });
-  }
+  if (isPreview) {
+    const password = process.env.MAETHOR_PREVIEW_PASSWORD;
 
-  const expected = `Basic ${Buffer.from(
-    `maethor:${password}`
-  ).toString("base64")}`;
+    if (!password) {
+      return new NextResponse("Preview protection is not configured.", {
+        status: 503,
+      });
+    }
 
-  const supplied = request.headers.get("authorization");
+    const expected = `Basic ${Buffer.from(
+      `maethor:${password}`
+    ).toString("base64")}`;
 
-  if (supplied !== expected) {
-    return new NextResponse("MAETHOR Preview - Password Required", {
-      status: 401,
-      headers: {
-        "WWW-Authenticate":
-          'Basic realm="MAETHOR Preview", charset="UTF-8"',
-        "Cache-Control": "no-store",
-      },
-    });
+    const supplied = request.headers.get("authorization");
+
+    if (supplied !== expected) {
+      return new NextResponse("MAETHOR Preview - Password Required", {
+        status: 401,
+        headers: {
+          "WWW-Authenticate":
+            'Basic realm="MAETHOR Preview", charset="UTF-8"',
+          "Cache-Control": "no-store",
+        },
+      });
+    }
   }
 
   const pathname = request.nextUrl.pathname;
