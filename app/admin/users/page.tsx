@@ -95,7 +95,18 @@ export default function AdminUsersPage() {
   const [reviewSaving, setReviewSaving] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [reviewSuccess, setReviewSuccess] = useState("");
-
+const [reviewForm, setReviewForm] = useState({
+  review_period_start: "",
+  review_period_end: "",
+  work_quality: 3,
+  productivity: 3,
+  deadline_commitment: 3,
+  communication: 3,
+  teamwork: 3,
+  strengths: "",
+  improvement_areas: "",
+  manager_notes: "",
+});
   const [users, setUsers] = useState<UserRow[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
