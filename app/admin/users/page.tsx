@@ -302,6 +302,67 @@ const [reviewForm, setReviewForm] = useState({
       setSaving(false);
     }
   }
+async function savePerformanceReview(status: "draft" | "published") {
+  if (!reviewEmployee) return;
+
+  if (!reviewForm.review_period_start || !reviewForm.review_period_end) {
+    setReviewError("Please select the review period.");
+    return;
+  }
+
+  if (reviewForm.review_period_end < reviewForm.review_period_start) {
+    setReviewError("Review end date must be after start date.");
+    return;
+  }
+
+  setReviewSaving(true);
+  setReviewError("");
+  setReviewSuccess("");
+
+  try {
+    const response = await fetch("/api/admin/performance-reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employee_user_id: reviewEmployee.profile.id,
+        ...reviewForm,
+        review_status: status,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save performance review.");
+    }
+
+    const reviewsResponse = await fetch(
+      "/api/admin/performance-reviews",
+      { cache: "no-store" }
+    );
+    const reviewsResult = await reviewsResponse.json();
+
+    if (!reviewsResponse.ok) {
+      throw new Error("Review saved, but the list could not be refreshed.");
+    }
+
+    setPerformanceReviews(reviewsResult.reviews || []);
+    setReviewEmployee(null);
+    setSuccess(
+      status === "published"
+        ? "Performance review published successfully."
+        : "Performance review saved as draft."
+    );
+  } catch (err) {
+    setReviewError(
+      err instanceof Error
+        ? err.message
+        : "Could not save performance review."
+    );
+  } finally {
+    setReviewSaving(false);
+  }
+}
 
   async function changeStatus(user: UserRow) {
     const nextStatus =
