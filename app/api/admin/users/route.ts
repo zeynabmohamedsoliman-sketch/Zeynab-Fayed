@@ -81,6 +81,8 @@ export async function GET() {
       profilesResult,
       employeesResult,
       membershipsResult,
+      tasksResult,
+      projectMembersResult,
       clientsResult,
       departmentsResult,
     ] = await Promise.all([
@@ -93,6 +95,12 @@ export async function GET() {
       ids.length
         ? supabase.from("client_memberships").select("*").in("user_id", ids)
         : Promise.resolve({ data: [], error: null }),
+      ids.length
+        ? supabase.from("tasks").select("id, assigned_to, status").in("assigned_to", ids)
+        : Promise.resolve({ data: [], error: null }),
+      ids.length
+        ? supabase.from("project_members").select("id, user_id, project_id").in("user_id", ids)
+        : Promise.resolve({ data: [], error: null }),
       supabase.from("clients").select("id, name, company, email"),
       supabase.from("departments").select("id, name, is_active"),
     ]);
@@ -101,6 +109,8 @@ export async function GET() {
       profilesResult,
       employeesResult,
       membershipsResult,
+      tasksResult,
+      projectMembersResult,
       clientsResult,
       departmentsResult,
     ]) {
@@ -112,6 +122,8 @@ export async function GET() {
       profiles: profilesResult.data ?? [],
       employees: employeesResult.data ?? [],
       memberships: membershipsResult.data ?? [],
+      tasks: tasksResult.data ?? [],
+      projectMembers: projectMembersResult.data ?? [],
       clients: clientsResult.data ?? [],
       departments: departmentsResult.data ?? [],
     });

@@ -38,10 +38,43 @@ type Department = {
   is_active: boolean;
 };
 
+type TaskRecord = {
+  id: string;
+  assigned_to: string | null;
+  status: string | null;
+};
+
+type ProjectMemberRecord = {
+  id: string;
+  user_id: string;
+  project_id: string;
+};
+
+type PerformanceReview = {
+  id: string;
+  employee_user_id: string;
+  reviewer_user_id: string;
+  review_period_start: string;
+  review_period_end: string;
+  work_quality: number;
+  productivity: number;
+  deadline_commitment: number;
+  communication: number;
+  teamwork: number;
+  strengths: string | null;
+  improvement_areas: string | null;
+  manager_notes: string | null;
+  review_status: "draft" | "published";
+  created_at: string;
+};
+
 type UserRow = {
   auth: AuthUser;
   profile: Profile;
   employee?: Employee;
+  taskCount: number;
+  completedTaskCount: number;
+  projectCount: number;
 };
 
 const roleLabels: Record<string, string> = {
@@ -57,6 +90,23 @@ const inputClass =
   "w-full rounded-xl border border-[#E5E7DF] bg-white px-4 py-3 text-sm text-[#20221F] outline-none transition focus:border-[#8DAA22]";
 
 export default function AdminUsersPage() {
+  const [performanceReviews, setPerformanceReviews] = useState<PerformanceReview[]>([]);
+  const [reviewEmployee, setReviewEmployee] = useState<UserRow | null>(null);
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewError, setReviewError] = useState("");
+  const [reviewSuccess, setReviewSuccess] = useState("");
+const [reviewForm, setReviewForm] = useState({
+  review_period_start: "",
+  review_period_end: "",
+  work_quality: 3,
+  productivity: 3,
+  deadline_commitment: 3,
+  communication: 3,
+  teamwork: 3,
+  strengths: "",
+  improvement_areas: "",
+  manager_notes: "",
+});
   const [users, setUsers] = useState<UserRow[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -169,15 +219,31 @@ export default function AdminUsersPage() {
       const profiles: Profile[] = result.profiles || [];
       const authUsers: AuthUser[] = result.users || [];
       const employees: Employee[] = result.employees || [];
+      const tasks: TaskRecord[] = result.tasks || [];
+      const projectMembers: ProjectMemberRecord[] = result.projectMembers || [];
 
       setUsers(
-        profiles.map((profile) => ({
-          profile,
-          auth: authUsers.find((user) => user.id === profile.id) || {
-            id: profile.id,
-          },
-          employee: employees.find((item) => item.user_id === profile.id),
-        }))
+        profiles.map((profile) => {
+          const userTasks = tasks.filter((task) => task.assigned_to === profile.id);
+          const userProjects = new Set(
+            projectMembers
+              .filter((member) => member.user_id === profile.id)
+              .map((member) => member.project_id)
+          );
+
+          return {
+            profile,
+            auth: authUsers.find((user) => user.id === profile.id) || {
+              id: profile.id,
+            },
+            employee: employees.find((item) => item.user_id === profile.id),
+            taskCount: userTasks.length,
+            completedTaskCount: userTasks.filter((task) =>
+              ["completed", "done"].includes((task.status || "").toLowerCase())
+            ).length,
+            projectCount: userProjects.size,
+          };
+        })
       );
 
       setClients(result.clients || []);
@@ -236,6 +302,67 @@ export default function AdminUsersPage() {
       setSaving(false);
     }
   }
+async function savePerformanceReview(status: "draft" | "published") {
+  if (!reviewEmployee) return;
+
+  if (!reviewForm.review_period_start || !reviewForm.review_period_end) {
+    setReviewError("Please select the review period.");
+    return;
+  }
+
+  if (reviewForm.review_period_end < reviewForm.review_period_start) {
+    setReviewError("Review end date must be after start date.");
+    return;
+  }
+
+  setReviewSaving(true);
+  setReviewError("");
+  setReviewSuccess("");
+
+  try {
+    const response = await fetch("/api/admin/performance-reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        employee_user_id: reviewEmployee.profile.id,
+        ...reviewForm,
+        review_status: status,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Could not save performance review.");
+    }
+
+    const reviewsResponse = await fetch(
+      "/api/admin/performance-reviews",
+      { cache: "no-store" }
+    );
+    const reviewsResult = await reviewsResponse.json();
+
+    if (!reviewsResponse.ok) {
+      throw new Error("Review saved, but the list could not be refreshed.");
+    }
+
+    setPerformanceReviews(reviewsResult.reviews || []);
+    setReviewEmployee(null);
+    setSuccess(
+      status === "published"
+        ? "Performance review published successfully."
+        : "Performance review saved as draft."
+    );
+  } catch (err) {
+    setReviewError(
+      err instanceof Error
+        ? err.message
+        : "Could not save performance review."
+    );
+  } finally {
+    setReviewSaving(false);
+  }
+}
 
   async function changeStatus(user: UserRow) {
     const nextStatus =
@@ -477,6 +604,297 @@ export default function AdminUsersPage() {
                 </p>
               </div>
             </form>
+          )}
+
+          <section className="mb-8 rounded-2xl border border-[#E7E8E0] bg-white p-5 shadow-sm md:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-semibold">Employee Management</h2>
+                <p className="mt-1 text-sm text-[#777B70]">
+                  Monitor departments, assignments and employee workload.
+                </p>
+              </div>
+              <span className="rounded-full bg-[#EDF3DF] px-4 py-2 text-sm font-semibold text-[#526B1B]">
+                {users.filter((user) =>
+                  ["employee", "department_manager"].includes(user.profile.role)
+                ).length} team members
+              </span>
+            </div>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  label: "Active Employees",
+                  value: users.filter((user) =>
+                    ["employee", "department_manager"].includes(user.profile.role) &&
+                    user.profile.account_status === "active"
+                  ).length,
+                },
+                {
+                  label: "Departments",
+                  value: departments.filter((department) => department.is_active).length,
+                },
+                {
+                  label: "Assigned Tasks",
+                  value: users.reduce((sum, user) => sum + user.taskCount, 0),
+                },
+                {
+                  label: "Completed Tasks",
+                  value: users.reduce((sum, user) => sum + user.completedTaskCount, 0),
+                },
+              ].map((item) => (
+                <div key={item.label} className="rounded-xl bg-[#F7F7F2] p-4">
+                  <p className="text-sm text-[#777B70]">{item.label}</p>
+                  <p className="mt-2 text-2xl font-bold">{item.value}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead className="bg-[#F7F7F2] text-xs text-[#777B70]">
+                  <tr>
+                    <th className="px-4 py-3 font-medium">Employee</th>
+                    <th className="px-4 py-3 font-medium">Department</th>
+                    <th className="px-4 py-3 font-medium">Employee Code</th>
+                    <th className="px-4 py-3 font-medium">Projects</th>
+                    <th className="px-4 py-3 font-medium">Tasks</th>
+                    <th className="px-4 py-3 font-medium">Completed</th>
+                    <th className="px-4 py-3 font-medium">Latest Score</th>
+                    <th className="px-4 py-3 font-medium">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ECEDE7]">
+                  {users
+                    .filter((user) =>
+                      ["employee", "department_manager"].includes(user.profile.role)
+                    )
+                    .map((user) => {
+                      const department = departments.find(
+                        (item) => item.id === user.employee?.department_id
+                      );
+                      const employeeReviews = performanceReviews.filter(
+                        (review) => review.employee_user_id === user.profile.id
+                      );
+                      const latestReview = employeeReviews[0];
+                      const latestScore = latestReview
+                        ? (
+                            latestReview.work_quality +
+                            latestReview.productivity +
+                            latestReview.deadline_commitment +
+                            latestReview.communication +
+                            latestReview.teamwork
+                          ) / 5
+                        : null;
+
+                      return (
+                        <tr key={user.profile.id}>
+                          <td className="px-4 py-4">
+                            <p className="font-medium">
+                              {user.profile.full_name || "Unnamed user"}
+                            </p>
+                            <p className="mt-1 text-xs text-[#85887F]">
+                              {user.employee?.job_title || roleLabels[user.profile.role]}
+                            </p>
+                          </td>
+                          <td className="px-4 py-4 text-[#777B70]">
+                            {department?.name || "Not assigned"}
+                          </td>
+                          <td className="px-4 py-4 text-[#777B70]">
+                            {user.employee?.employee_code || "—"}
+                          </td>
+                          <td className="px-4 py-4 font-medium">
+                            {user.projectCount}
+                          </td>
+                          <td className="px-4 py-4 font-medium">
+                            {user.taskCount}
+                          </td>
+                          <td className="px-4 py-4 font-medium text-[#526B1B]">
+                            {user.completedTaskCount}
+                          </td>
+                          <td className="px-4 py-4">
+                            {latestScore !== null ? (
+                              <span className="font-semibold text-[#526B1B]">
+                                {latestScore.toFixed(1)} / 5
+                              </span>
+                            ) : (
+                              <span className="text-[#85887F]">Not rated</span>
+                            )}
+                            {latestReview && (
+                              <p className="mt-1 text-xs text-[#85887F]">
+                                {latestReview.review_status === "published" ? "Published" : "Draft"}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-4 py-4">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReviewError("");
+                                setReviewSuccess("");
+                                setReviewEmployee(user);
+                              }}
+                              className="rounded-lg bg-[#20221F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#3A3D34]"
+                            >
+                              Evaluate
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+
+              {users.filter((user) =>
+                ["employee", "department_manager"].includes(user.profile.role)
+              ).length === 0 && (
+                <p className="py-8 text-center text-sm text-[#777B70]">
+                  No employees have been created yet.
+                </p>
+              )}
+            </div>
+          </section>
+
+          {reviewEmployee && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Performance review"
+                className="my-8 w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-xl font-semibold">Performance Review</h2>
+                    <p className="mt-1 text-sm text-[#777B70]">
+                      {reviewEmployee.profile.full_name || reviewEmployee.auth.email || "Employee"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReviewEmployee(null)}
+                    className="rounded-lg px-3 py-2 text-sm text-[#777B70] hover:bg-[#F7F7F2]"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {reviewError && (
+                  <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    {reviewError}
+                  </p>
+                )}
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  <label className="text-sm font-medium">
+                    Review period start
+                    <input
+                      type="date"
+                      required
+                      value={reviewForm.review_period_start}
+                      onChange={(event) => setReviewForm((form) => ({
+                        ...form,
+                        review_period_start: event.target.value,
+                      }))}
+                      className="mt-2 w-full rounded-lg border border-[#E7E8E0] p-3"
+                    />
+                  </label>
+                  <label className="text-sm font-medium">
+                    Review period end
+                    <input
+                      type="date"
+                      required
+                      value={reviewForm.review_period_end}
+                      onChange={(event) => setReviewForm((form) => ({
+                        ...form,
+                        review_period_end: event.target.value,
+                      }))}
+                      className="mt-2 w-full rounded-lg border border-[#E7E8E0] p-3"
+                    />
+                  </label>
+                </div>
+
+                <div className="mt-6 space-y-4">
+                  {([
+                    ["work_quality", "Work Quality"],
+                    ["productivity", "Productivity"],
+                    ["deadline_commitment", "Deadline Commitment"],
+                    ["communication", "Communication"],
+                    ["teamwork", "Teamwork"],
+                  ] as const).map(([key, label]) => (
+                    <label key={key} className="flex items-center justify-between gap-4 text-sm">
+                      <span className="font-medium">{label}</span>
+                      <select
+                        value={reviewForm[key]}
+                        onChange={(event) => setReviewForm((form) => ({
+                          ...form,
+                          [key]: Number(event.target.value),
+                        }))}
+                        className="w-24 rounded-lg border border-[#E7E8E0] p-2"
+                      >
+                        {[1, 2, 3, 4, 5].map((score) => (
+                          <option key={score} value={score}>{score} / 5</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="mt-5 rounded-xl bg-[#F7F7F2] p-4">
+                  <p className="text-sm text-[#777B70]">Overall score</p>
+                  <p className="mt-1 text-2xl font-bold text-[#526B1B]">
+                    {(
+                      reviewForm.work_quality +
+                      reviewForm.productivity +
+                      reviewForm.deadline_commitment +
+                      reviewForm.communication +
+                      reviewForm.teamwork
+                    ) / 5} / 5
+                  </p>
+                </div>
+
+                <div className="mt-5 space-y-4">
+                  {([
+                    ["strengths", "Strengths", "What did the employee do well?"],
+                    ["improvement_areas", "Areas to Improve", "What should improve?"],
+                    ["manager_notes", "Manager Notes", "Additional feedback..."],
+                  ] as const).map(([key, label, placeholder]) => (
+                    <label key={key} className="block text-sm font-medium">
+                      {label}
+                      <textarea
+                        rows={3}
+                        value={reviewForm[key]}
+                        onChange={(event) => setReviewForm((form) => ({
+                          ...form,
+                          [key]: event.target.value,
+                        }))}
+                        placeholder={placeholder}
+                        className="mt-2 w-full rounded-lg border border-[#E7E8E0] p-3 font-normal"
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap justify-end gap-3">
+                  <button
+                    type="button"
+                    disabled={reviewSaving}
+                    onClick={() => savePerformanceReview("draft")}
+                    className="rounded-lg border border-[#DADDD1] px-4 py-3 text-sm font-semibold disabled:opacity-50"
+                  >
+                    Save Draft
+                  </button>
+                  <button
+                    type="button"
+                    disabled={reviewSaving}
+                    onClick={() => savePerformanceReview("published")}
+                    className="rounded-lg bg-[#20221F] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {reviewSaving ? "Saving..." : "Publish Review"}
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           <section className="overflow-hidden rounded-2xl border border-[#E7E8E0] bg-white shadow-sm">
