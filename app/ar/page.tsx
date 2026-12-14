@@ -49,35 +49,17 @@ const services = [
   },
   {
     number: "06",
-    title: "استراتيجية المحتوى",
-    description:
-      "خطط محتوى تربط احتياجات جمهورك برسالة علامتك التجارية وأهدافك التسويقية.",
-    href: "/ar/services/content-strategy",
-  },
-  {
-    number: "07",
     title: "إنتاج الفيديو بالذكاء الاصطناعي",
     description:
       "طوّر محتوى مرئيًا للحملات والمنصات الرقمية باستخدام أساليب إنتاج إبداعية مدعومة بالذكاء الاصطناعي.",
     href: "/ar/services/ai-video",
   },
-];
-
-const solutions = [
   {
-    title: "للشركات الناشئة",
+    number: "07",
+    title: "استراتيجية المحتوى",
     description:
-      "أنظمة وأدوات رقمية تساعدك على بناء أساس قوي والانطلاق بكفاءة.",
-  },
-  {
-    title: "للشركات الصغيرة والمتوسطة",
-    description:
-      "حلول عملية لتنظيم العمليات وتحسين تجربة العملاء ودعم التوسع.",
-  },
-  {
-    title: "للشركات المتنامية",
-    description:
-      "تكاملات وأتمتة واستراتيجيات رقمية تساعد على إدارة النمو بصورة أكثر كفاءة.",
+      "خطط محتوى تربط احتياجات جمهورك برسالة علامتك التجارية وأهدافك التسويقية.",
+    href: "/ar/services/content-strategy",
   },
 ];
 
@@ -85,223 +67,191 @@ const process = [
   {
     number: "01",
     title: "نفهم احتياجاتك",
-    description: "نبدأ بفهم نشاطك التجاري والتحديات والأهداف التي تريد تحقيقها.",
+    description:
+      "نبدأ بفهم نشاطك التجاري وأهدافك والتحديات التي تريد تجاوزها.",
   },
   {
     number: "02",
-    title: "نحدد الحل المناسب",
-    description: "نضع تصورًا واضحًا للحل والتقنيات وخطوات التنفيذ.",
+    title: "نبني الحل المناسب",
+    description:
+      "نطوّر حلًا رقميًا يتناسب مع احتياجات عملك الفعلية.",
   },
   {
     number: "03",
-    title: "نبني وننفذ",
-    description: "نحوّل الخطة إلى نظام أو تجربة رقمية قابلة للاستخدام.",
-  },
-  {
-    number: "04",
-    title: "نختبر ونحسّن",
-    description: "نراجع النتائج ونعمل على تحسين الحل وفق احتياجات العمل.",
+    title: "نطوّر ونحسّن",
+    description:
+      "نراجع العمل ونحسّنه مع تطور احتياجات شركتك.",
   },
 ];
 
 export default function ArabicHomePage() {
   return (
-    <main dir="rtl" lang="ar" className="overflow-hidden">
-      <section className="relative px-6 py-24 md:px-12 md:py-36">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-8 text-sm font-semibold tracking-widest text-lime-700">
+    <main
+      dir="rtl"
+      lang="ar"
+      className="min-h-screen bg-[#F7F7F2] text-[#20221F]"
+    >
+      {/* Hero */}
+      <section className="relative isolate flex min-h-[650px] items-center justify-center overflow-hidden px-6 py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <span
+            dir="ltr"
+            className="whitespace-nowrap text-[20vw] font-extrabold leading-none tracking-[-0.09em] text-[#E9EAE2]"
+          >
+            MAETHOR
+          </span>
+        </div>
+
+        <div className="relative z-10 mx-auto w-full max-w-4xl text-center">
+          <p className="mb-7 text-xs font-semibold tracking-[0.25em] text-[#777B70]">
             حلول رقمية ذكية لنمو أعمالك
           </p>
 
-          <h1 className="max-w-5xl text-5xl font-semibold leading-tight tracking-tight md:text-7xl">
+          <h1 className="text-5xl font-semibold leading-[1.2] tracking-tight md:text-7xl">
             ابنِ بذكاء.
             <br />
-            <span className="text-lime-700">وانطلق إلى أبعد.</span>
+            وانطلق إلى{" "}
+            <span className="text-[#8DAA22]">أبعد.</span>
           </h1>
 
-          <p className="mt-8 max-w-2xl text-lg leading-9 text-gray-600 md:text-xl">
+          <p className="mx-auto mt-8 max-w-lg text-lg leading-8 text-[#686B64]">
             نساعد الشركات على تحويل أفكارها إلى أنظمة رقمية أكثر ذكاءً،
             من خلال الذكاء الاصطناعي والأتمتة والتقنيات الرقمية
             واستراتيجيات النمو.
           </p>
 
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link
-              href="/ar/contact"
-              className="rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white transition hover:bg-lime-700"
-            >
-              ابدأ مشروعك معنا
-            </Link>
-
-            <Link
-              href="/ar/services"
-              className="rounded-full border border-gray-300 px-8 py-4 text-sm font-semibold transition hover:border-[#20221F]"
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            <a
+              href="#services"
+              className="rounded-full bg-[#20221F] px-7 py-4 text-sm font-medium text-white transition hover:bg-[#8DAA22]"
             >
               اكتشف خدماتنا
-            </Link>
-          </div>
+            </a>
 
-          <p className="mt-16 text-xs tracking-[0.25em] text-gray-400">
-            MAETHOR — INTELLIGENT DIGITAL SOLUTIONS
+            <a
+              href="#about"
+              className="rounded-full border border-[#D8D9D1] bg-[#F7F7F2]/70 px-7 py-4 text-sm font-medium text-[#20221F] transition hover:border-[#20221F]"
+            >
+              اكتشف MAETHOR
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section
+        id="about"
+        className="border-y border-[#E4E5DD] bg-white px-6 py-16"
+      >
+        <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 md:items-center">
+          <h2 className="text-3xl font-semibold leading-tight md:text-4xl">
+            لسنا مجرد مواقع إلكترونية.
+            <br />
+            نبني أنظمة رقمية ذكية.
+          </h2>
+
+          <p className="max-w-xl leading-8 text-[#686B63]">
+            نجمع بين الاستراتيجية والتكنولوجيا والأنظمة الذكية
+            لمساعدة الشركات على حل التحديات المعقدة والعمل بكفاءة
+            أكبر والنمو بثقة.
           </p>
         </div>
       </section>
 
-      <section className="bg-[#20221F] px-6 py-20 text-white md:px-12 md:py-28">
-        <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-2 md:items-center">
+      {/* Services */}
+      <section
+        id="services"
+        className="mx-auto max-w-7xl px-6 py-24"
+      >
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="mb-5 text-sm font-semibold text-[#B6D83C]">
-              من الفكرة إلى التنفيذ
+            <p className="mb-4 text-xs font-semibold tracking-[0.25em] text-[#8DAA22]">
+              خدماتنا
             </p>
-            <h2 className="text-3xl font-semibold leading-relaxed md:text-5xl">
-              التكنولوجيا ليست مجرد أدوات.
-              <br />
-              إنها طريقة أفضل للعمل والنمو.
+
+            <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">
+              حلول تدعم نمو أعمالك.
             </h2>
           </div>
 
-          <p className="text-lg leading-9 text-gray-300">
-            في MAETHOR، نؤمن أن الحلول الرقمية يجب أن تخدم أهداف الأعمال
-            الحقيقية. لذلك نجمع بين التفكير الاستراتيجي والتكنولوجيا
-            والتنفيذ العملي لبناء تجارب وأنظمة تساعد الشركات على التطور.
+          <p className="max-w-sm leading-7 text-[#686B63]">
+            حلول رقمية عملية مصممة وفقًا لطريقة عمل شركتك واحتياجاتها.
           </p>
         </div>
-      </section>
 
-      <section className="px-6 py-24 md:px-12 md:py-32">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="mb-4 text-sm font-semibold text-lime-700">
-                خدماتنا
-              </p>
-              <h2 className="text-4xl font-semibold md:text-5xl">
-                حلول تصنع فرقًا
-              </h2>
-            </div>
-
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((service) => (
             <Link
-              href="/ar/services"
-              className="text-sm font-semibold underline underline-offset-8"
+              key={service.number}
+              href={service.href}
+              className="group block min-h-56 rounded-2xl border border-[#E4E5DD] bg-white p-7 transition hover:-translate-y-1 hover:border-[#B6D83C]"
             >
-              جميع الخدمات
-            </Link>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => (
-              <Link
-                key={service.number}
-                href={service.href}
-                className="group rounded-2xl border border-gray-200 p-7 transition hover:-translate-y-1 hover:border-lime-600"
-              >
-                <span className="text-sm text-lime-700">
+              <div className="mb-10 flex items-center justify-between">
+                <span className="text-sm text-[#8B8E85]">
                   {service.number}
                 </span>
 
-                <h3 className="mt-8 text-xl font-semibold">
-                  {service.title}
-                </h3>
-
-                <p className="mt-4 leading-8 text-gray-600">
-                  {service.description}
-                </p>
-
-                <span className="mt-8 inline-block text-sm font-semibold transition group-hover:text-lime-700">
-                  اكتشف الخدمة ←
+                <span
+                  dir="ltr"
+                  className="text-xl transition group-hover:text-[#8DAA22]"
+                >
+                  ↗
                 </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#F7F7F2] px-6 py-24 md:px-12 md:py-32">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-4 text-sm font-semibold text-lime-700">
-            لمن نصمم حلولنا؟
-          </p>
-
-          <h2 className="max-w-3xl text-4xl font-semibold leading-tight md:text-5xl">
-            لكل شركة لديها طموح للنمو بشكل أفضل.
-          </h2>
-
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {solutions.map((solution) => (
-              <div
-                key={solution.title}
-                className="rounded-2xl bg-white p-8"
-              >
-                <h3 className="text-xl font-semibold">
-                  {solution.title}
-                </h3>
-                <p className="mt-5 leading-8 text-gray-600">
-                  {solution.description}
-                </p>
               </div>
-            ))}
-          </div>
+
+              <h3 className="mb-3 text-xl font-semibold">
+                {service.title}
+              </h3>
+
+              <p className="text-sm leading-7 text-[#777B70]">
+                {service.description}
+              </p>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-10 text-center">
+          <a
+            href="/ar/services"
+            className="inline-flex rounded-full border border-[#D8D9D1] px-7 py-3 text-sm font-medium text-[#20221F] transition hover:border-[#8DAA22] hover:text-[#8DAA22]"
+          >
+            استكشف جميع الخدمات ↗
+          </a>
         </div>
       </section>
 
-      <section className="px-6 py-24 md:px-12 md:py-32">
+      {/* Process */}
+      <section
+        id="process"
+        className="bg-[#20221F] px-6 py-24 text-white"
+      >
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-3xl">
-            <p className="mb-4 text-sm font-semibold text-lime-700">
-              لماذا MAETHOR؟
-            </p>
-            <h2 className="text-4xl font-semibold leading-tight md:text-5xl">
-              لا نقدم أدوات فقط.
-              <br />
-              نبني حلولًا تخدم أهدافك.
-            </h2>
-          </div>
-
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
-            <div>
-              <h3 className="text-xl font-semibold">تفكير استراتيجي</h3>
-              <p className="mt-4 leading-8 text-gray-600">
-                نبدأ من أهداف العمل والتحديات الفعلية، وليس من التكنولوجيا وحدها.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-xl font-semibold">تنفيذ عملي</h3>
-              <p className="mt-4 leading-8 text-gray-600">
-                نصمم حلولًا قابلة للاستخدام والتطوير، تتناسب مع احتياجات كل مشروع.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-xl font-semibold">نظرة متكاملة</h3>
-              <p className="mt-4 leading-8 text-gray-600">
-                نربط التكنولوجيا والتسويق والعمليات الرقمية لدعم نمو أكثر اتساقًا.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#F7F7F2] px-6 py-24 md:px-12 md:py-32">
-        <div className="mx-auto max-w-7xl">
-          <p className="mb-4 text-sm font-semibold text-lime-700">
+          <p className="mb-4 text-xs font-semibold tracking-[0.25em] text-[#B6D83C]">
             طريقة عملنا
           </p>
 
-          <h2 className="text-4xl font-semibold md:text-5xl">
-            خطوات واضحة. نتائج قابلة للتطوير.
+          <h2 className="mb-14 max-w-2xl text-4xl font-semibold md:text-5xl">
+            تفكير واضح. تنفيذ مدروس. وتطور مستمر.
           </h2>
 
-          <div className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-10 md:grid-cols-3">
             {process.map((step) => (
-              <div key={step.number}>
-                <span className="text-sm font-semibold text-lime-700">
+              <div
+                key={step.number}
+                className="border-t border-white/20 pt-6"
+              >
+                <span className="text-sm text-[#B6D83C]">
                   {step.number}
                 </span>
-                <h3 className="mt-5 text-xl font-semibold">
+
+                <h3 className="mt-6 text-2xl font-medium">
                   {step.title}
                 </h3>
-                <p className="mt-4 leading-8 text-gray-600">
+
+                <p className="mt-3 leading-7 text-white/60">
                   {step.description}
                 </p>
               </div>
@@ -310,27 +260,23 @@ export default function ArabicHomePage() {
         </div>
       </section>
 
-      <section className="bg-[#20221F] px-6 py-24 text-center text-white md:px-12 md:py-32">
-        <div className="mx-auto max-w-3xl">
-          <p className="mb-5 text-sm font-semibold text-[#B6D83C]">
-            مستعد للخطوة القادمة؟
+      {/* Contact */}
+      <section id="contact" className="px-6 py-24">
+        <div className="mx-auto max-w-7xl rounded-2xl bg-[#E9EAE2] px-8 py-16 text-center md:px-16">
+          <p className="mb-5 text-xs font-semibold tracking-[0.25em] text-[#8DAA22]">
+            لنبدأ حوارًا
           </p>
 
-          <h2 className="text-4xl font-semibold leading-tight md:text-6xl">
-            لنبنِ شيئًا أفضل لأعمالك.
+          <h2 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">
+            لنبنِ شيئًا يدفع أعمالك إلى الأمام.
           </h2>
 
-          <p className="mt-7 text-lg leading-9 text-gray-300">
-            أخبرنا عن مشروعك والتحديات التي تواجهك، ولنبدأ في استكشاف
-            الحل المناسب معًا.
-          </p>
-
-          <Link
+          <a
             href="/ar/contact"
-            className="mt-10 inline-block rounded-full bg-[#B6D83C] px-9 py-4 text-sm font-bold text-[#20221F] transition hover:bg-white"
+            className="mt-9 inline-block rounded-full bg-[#20221F] px-8 py-4 text-sm text-white transition hover:bg-[#8DAA22]"
           >
-            تواصل مع MAETHOR
-          </Link>
+            تواصل معنا ↗
+          </a>
         </div>
       </section>
     </main>
