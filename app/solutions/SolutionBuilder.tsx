@@ -11,7 +11,11 @@ type Package = {
   billing?: "monthly";
 };
 
-const categories = [
+const categories: {
+  id: string;
+  name: string;
+  packages: Package[];
+}[] = [
   {
     id: "web",
     name: "Web Development & Growth",
@@ -74,12 +78,7 @@ const categories = [
       { id: "video-12", name: "12 Videos", eg: [22000, 32000], sa: [5500, 8000] },
     ],
   },
-] satisfies {
-  id: string;
-  name: string;
-  packages: Package[];
-}[];
-
+];
 type Market = "eg" | "sa";
 
 export default function SolutionBuilder() {
