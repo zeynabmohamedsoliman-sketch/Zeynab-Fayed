@@ -2,7 +2,7 @@ import { getPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   "use cache";
-٫
+  
   return getPageMetadata("solutions", {
     title: "Business Solutions",
     description:
