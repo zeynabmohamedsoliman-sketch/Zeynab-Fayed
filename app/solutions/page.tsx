@@ -2,7 +2,7 @@ import { getPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   "use cache";
-
+٫
   return getPageMetadata("solutions", {
     title: "Business Solutions",
     description:
@@ -108,7 +108,12 @@ export default function SolutionsPage() {
               technology can help you get there.
             </p>
           </div>
-
+<a
+  href="/solution/builder"
+  className="inline-flex items-center justify-center rounded-full bg-[#B6D83C] px-8 py-4 text-sm font-semibold text-[#20221F] transition hover:bg-[#A5C52F]"
+>
+  Build Your Solution →
+</a>
           <a
             href="/contact"
             className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#B6D83C] px-8 py-4 text-sm font-semibold text-[#20221F] transition hover:bg-[#C6E65A]"
