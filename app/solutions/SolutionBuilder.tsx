@@ -3,154 +3,162 @@
 
 import { useMemo, useState } from "react";
 
-const services = [
+type Package = {
+  id: string;
+  name: string;
+  eg: [number, number | null];
+  sa: [number, number | null];
+  billing?: "monthly";
+};
+
+const categories = [
   {
     id: "web",
-    name: "Web Development",
-    description: "Custom websites and digital experiences.",
-    base: 1200,
-    options: [
-      { id: "pages", name: "Additional pages", price: 100, quantity: true },
-      { id: "language", name: "Additional language", price: 350 },
-      { id: "seo", name: "SEO foundation", price: 500 },
-      { id: "integration", name: "Third-party integrations", price: 400 },
+    name: "Web Development & Growth",
+    packages: [
+      { id: "landing", name: "Landing Page", eg: [8000, 12000], sa: [1800, 3000] },
+      { id: "business", name: "Business Website", eg: [22000, 35000], sa: [4500, 7000] },
+      { id: "premium", name: "Premium Custom Website", eg: [40000, 70000], sa: [8000, 14000] },
+      { id: "ecommerce", name: "E-commerce Website", eg: [35000, 65000], sa: [7000, 13000] },
+      { id: "webapp", name: "Custom Web App MVP", eg: [90000, null], sa: [18000, null] },
     ],
   },
   {
     id: "automation",
-    name: "AI Automation",
-    description: "Automate workflows and connect business tools.",
-    base: 1500,
-    options: [
-      { id: "workflows", name: "Additional workflows", price: 400, quantity: true },
-      { id: "integration", name: "External integrations", price: 500 },
-      { id: "dashboard", name: "Custom dashboard", price: 900 },
+    name: "Intelligent Automation",
+    packages: [
+      { id: "workflow", name: "Workflow Starter", eg: [18000, 30000], sa: [3000, 6000] },
+      { id: "business-auto", name: "Business Automation", eg: [35000, 65000], sa: [7000, 12000] },
+      { id: "intelligent", name: "Intelligent Automation System", eg: [70000, 120000], sa: [13000, 25000] },
     ],
   },
   {
     id: "agents",
     name: "AI Agents",
-    description: "Intelligent agents for business operations.",
-    base: 2500,
-    options: [
-      { id: "knowledge", name: "Knowledge base", price: 700 },
-      { id: "tools", name: "External tool integrations", price: 600 },
-      { id: "dashboard", name: "Management dashboard", price: 900 },
+    packages: [
+      { id: "business-agent", name: "AI Business Agent", eg: [25000, 45000], sa: [5000, 9000] },
+      { id: "advanced-agent", name: "Advanced AI Agent", eg: [50000, 90000], sa: [10000, 18000] },
     ],
   },
   {
     id: "gtm",
     name: "GTM Engineering",
-    description: "Build and improve your go-to-market systems.",
-    base: 1800,
-    options: [
-      { id: "research", name: "Market and ICP research", price: 500 },
-      { id: "pipeline", name: "Pipeline automation", price: 700 },
-      { id: "analytics", name: "Performance dashboard", price: 800 },
+    packages: [
+      { id: "foundation", name: "GTM Foundation", eg: [35000, 50000], sa: [5000, 8000] },
+      { id: "intelligence", name: "GTM Intelligence", eg: [55000, 90000], sa: [10000, 16000] },
+      { id: "operations", name: "GTM Operations System", eg: [90000, 160000], sa: [18000, 28000] },
     ],
   },
   {
     id: "seo",
     name: "SEO & Growth",
-    description: "Improve organic visibility and growth.",
-    base: 900,
-    options: [
-      { id: "audit", name: "Technical SEO audit", price: 400 },
-      { id: "content", name: "Content strategy", price: 500 },
-      { id: "tracking", name: "Analytics setup", price: 350 },
+    packages: [
+      { id: "seo-foundation", name: "SEO Foundation", eg: [7000, 10000], sa: [1500, 2500], billing: "monthly" },
+      { id: "seo-growth", name: "SEO Growth", eg: [12000, 18000], sa: [2800, 4500], billing: "monthly" },
+      { id: "seo-advanced", name: "SEO Advanced", eg: [20000, 32000], sa: [5000, 7500], billing: "monthly" },
+    ],
+  },
+  {
+    id: "content",
+    name: "Content Strategy",
+    packages: [
+      { id: "content-strategy", name: "Content Strategy Project", eg: [8000, 12000], sa: [1500, 2500] },
     ],
   },
   {
     id: "video",
     name: "AI Video Production",
-    description: "Create branded AI-assisted video content.",
-    base: 700,
-    options: [
-      { id: "videos", name: "Additional videos", price: 300, quantity: true },
-      { id: "voice", name: "Professional voice-over", price: 250 },
-      { id: "subtitles", name: "Multilingual subtitles", price: 200 },
+    packages: [
+      { id: "video-4", name: "4 Videos", eg: [8000, 12000], sa: [1800, 3000] },
+      { id: "video-8", name: "8 Videos", eg: [15000, 22000], sa: [3500, 5500] },
+      { id: "video-12", name: "12 Videos", eg: [22000, 32000], sa: [5500, 8000] },
     ],
   },
-];
-
-type Selection = {
+] satisfies {
   id: string;
-  options: string[];
-  quantities: Record<string, number>;
-};
+  name: string;
+  packages: Package[];
+}[];
+
+type Market = "eg" | "sa";
 
 export default function SolutionBuilder() {
-  const [selected, setSelected] = useState<Selection[]>([]);
+  const [market, setMarket] = useState<Market>("sa");
+  const [selected, setSelected] = useState<Record<string, string>>({});
   const [step, setStep] = useState(1);
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
 
-  const total = useMemo(() => {
-    return selected.reduce((sum, item) => {
-      const service = services.find((s) => s.id === item.id);
-      if (!service) return sum;
+  const currency = market === "eg" ? "EGP" : "SAR";
+  const currencyName = market === "eg" ? "Egyptian Pound" : "Saudi Riyal";
 
-      const extras = service.options.reduce((value, option) => {
-        if (!item.options.includes(option.id)) return value;
-        const quantity = option.quantity
-          ? item.quantities[option.id] || 1
-          : 1;
-        return value + option.price * quantity;
-      }, 0);
+  const formatter = new Intl.NumberFormat(
+    market === "eg" ? "en-EG" : "en-SA",
+    {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }
+  );
 
-      return sum + service.base + extras;
-    }, 0);
+  const chosenPackages = useMemo(() => {
+    return categories.flatMap((category) => {
+      const packageId = selected[category.id];
+      const item = category.packages.find((p) => p.id === packageId);
+      return item ? [{ ...item, categoryName: category.name }] : [];
+    });
   }, [selected]);
 
-  function toggleService(id: string) {
-    setSelected((current) =>
-      current.some((item) => item.id === id)
-        ? current.filter((item) => item.id !== id)
-        : [...current, { id, options: [], quantities: {} }]
+  const totals = useMemo(() => {
+    return chosenPackages.reduce(
+      (result, item) => {
+        const range = item[market];
+        const target = item.billing === "monthly" ? "monthly" : "project";
+
+        result[target].min += range[0];
+        if (range[1] === null) {
+          result[target].openEnded = true;
+        } else {
+          result[target].max += range[1];
+        }
+        return result;
+      },
+      {
+        project: { min: 0, max: 0, openEnded: false },
+        monthly: { min: 0, max: 0, openEnded: false },
+      }
     );
+  }, [chosenPackages, market]);
+
+  function priceRange(range: [number, number | null]) {
+    if (range[1] === null) {
+      return `From ${formatter.format(range[0])}`;
+    }
+    return `${formatter.format(range[0])} – ${formatter.format(range[1])}`;
   }
 
-  function toggleOption(serviceId: string, optionId: string) {
-    setSelected((current) =>
-      current.map((item) => {
-        if (item.id !== serviceId) return item;
-        const exists = item.options.includes(optionId);
-        return {
-          ...item,
-          options: exists
-            ? item.options.filter((id) => id !== optionId)
-            : [...item.options, optionId],
-        };
-      })
-    );
-  }
-
-  function updateQuantity(serviceId: string, optionId: string, quantity: number) {
-    setSelected((current) =>
-      current.map((item) =>
-        item.id === serviceId
-          ? {
-              ...item,
-              quantities: {
-                ...item.quantities,
-                [optionId]: Math.max(1, quantity),
-              },
-            }
-          : item
-      )
-    );
+  function totalRange(
+    range: { min: number; max: number; openEnded: boolean }
+  ) {
+    if (range.min === 0) return "—";
+    if (range.openEnded) {
+      return `From ${formatter.format(range.min)}`;
+    }
+    return `${formatter.format(range.min)} – ${formatter.format(range.max)}`;
   }
 
   function submitRequest() {
-    const summary = selected.map((item) => {
-      const service = services.find((s) => s.id === item.id);
-      return `${service?.name}: ${item.options.join(", ") || "Base package"}`;
-    }).join("\n");
+    const summary = chosenPackages
+      .map((item) => {
+        const range = item[market];
+        return `${item.categoryName}: ${item.name} (${priceRange(range)}${item.billing ? " / month" : ""})`;
+      })
+      .join("\n");
 
     const subject = encodeURIComponent("MAETHOR Solution Request");
     const body = encodeURIComponent(
-      `Company: ${company}\nEmail: ${email}\n\n${summary}\n\nEstimated price: $${total} USD\n\nProject details:\n${details}\n\nPlease review my requirements and prepare a quotation.`
+      `Market: ${market === "eg" ? "Egypt" : "Saudi Arabia"}\nCurrency: ${currency}\nCompany: ${company}\nEmail: ${email}\n\nSelected packages:\n${summary}\n\nProject estimate: ${totalRange(totals.project)}\nMonthly estimate: ${totalRange(totals.monthly)}\n\nProject details:\n${details}\n\nPlease review my requirements and prepare a quotation.`
     );
 
     window.location.href =
@@ -169,128 +177,176 @@ export default function SolutionBuilder() {
         </h1>
 
         <p className="mt-6 max-w-2xl leading-8 text-[#70736A]">
-          Tell us what your business needs. Select your services,
-          customize your solution, and receive an initial estimate.
+          Choose your market, explore our service packages, and build a solution
+          that matches your business needs.
         </p>
 
-        <div className="mt-12 flex flex-wrap items-center gap-4 text-sm">
-          {["Choose services", "Customize", "Project details"].map((label, index) => (
-            <div key={label} className="flex items-center gap-2">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full font-semibold ${
-                step >= index + 1
-                  ? "bg-[#B6D83C] text-[#20221F]"
-                  : "border border-[#D9DBD1] text-[#777]"
-              }`}>
-                {index + 1}
-              </span>
-              <span>{label}</span>
-            </div>
-          ))}
+        <section className="mt-10 rounded-2xl border border-[#E1E3DA] bg-white p-6">
+          <h2 className="text-xl font-semibold">Choose your market</h2>
+          <p className="mt-2 text-sm text-[#777]">
+            Prices are displayed in your selected market currency.
+          </p>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {([
+              ["eg", "🇪🇬 Egypt", "EGP"],
+              ["sa", "🇸🇦 Saudi Arabia", "SAR"],
+            ] as const).map(([id, label, code]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setMarket(id)}
+                className={`rounded-xl border p-5 text-left font-semibold transition ${
+                  market === id
+                    ? "border-[#9DBB29] bg-[#F0F5DC]"
+                    : "border-[#E1E3DA] hover:border-[#AAB78B]"
+                }`}
+              >
+                <span className="block">{label}</span>
+                <span className="mt-2 block text-sm text-[#777]">{code}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-10 flex flex-wrap items-center gap-4 text-sm">
+          {["Choose packages", "Review selection", "Project details"].map(
+            (label, index) => (
+              <div key={label} className="flex items-center gap-2">
+                <span
+                  className={`flex h-8 w-8 items-center justify-center rounded-full font-semibold ${
+                    step >= index + 1
+                      ? "bg-[#B6D83C] text-[#20221F]"
+                      : "border border-[#D9DBD1] text-[#777]"
+                  }`}
+                >
+                  {index + 1}
+                </span>
+                <span>{label}</span>
+              </div>
+            )
+          )}
         </div>
 
         {step === 1 && (
           <section className="mt-12">
-            <h2 className="text-2xl font-semibold">Choose your services</h2>
-            <p className="mt-2 text-sm text-[#777]">Select all that apply.</p>
+            <h2 className="text-2xl font-semibold">Choose your packages</h2>
+            <p className="mt-2 text-sm text-[#777]">
+              Select one package from each service category.
+            </p>
 
-            <div className="mt-7 grid gap-4 md:grid-cols-2">
-              {services.map((service) => {
-                const active = selected.some((item) => item.id === service.id);
-                return (
-                  <button
-                    key={service.id}
-                    type="button"
-                    onClick={() => toggleService(service.id)}
-                    className={`rounded-2xl border p-6 text-left transition ${
-                      active
-                        ? "border-[#9DBB29] bg-[#F0F5DC]"
-                        : "border-[#E1E3DA] bg-white hover:border-[#AAB78B]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-lg font-semibold">{service.name}</h3>
-                      <span className="text-lg">{active ? "✓" : "+"}</span>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-[#777]">
-                      {service.description}
-                    </p>
-                    <p className="mt-5 text-sm font-semibold">
-                      Starting from ${service.base.toLocaleString("en-US")}
-                    </p>
-                  </button>
-                );
-              })}
+            <div className="mt-8 space-y-8">
+              {categories.map((category) => (
+                <div key={category.id}>
+                  <h3 className="mb-4 text-xl font-semibold">
+                    {category.name}
+                  </h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {category.packages.map((item) => {
+                      const active = selected[category.id] === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            setSelected((current) => ({
+                              ...current,
+                              [category.id]: active ? "" : item.id,
+                            }))
+                          }
+                          className={`rounded-2xl border p-6 text-left transition ${
+                            active
+                              ? "border-[#9DBB29] bg-[#F0F5DC]"
+                              : "border-[#E1E3DA] bg-white hover:border-[#AAB78B]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <h4 className="font-semibold">{item.name}</h4>
+                            <span>{active ? "✓" : "+"}</span>
+                          </div>
+                          <p className="mt-4 text-sm font-semibold">
+                            {priceRange(item[market])}
+                          </p>
+                          {item.billing === "monthly" && (
+                            <p className="mt-1 text-xs text-[#777]">
+                              Billed monthly
+                            </p>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
 
             <button
-              disabled={!selected.length}
+              disabled={!chosenPackages.length}
               onClick={() => setStep(2)}
-              className="mt-9 rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white disabled:opacity-30"
+              className="mt-10 rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white disabled:opacity-30"
             >
-              Customize your solution →
+              Review your solution →
             </button>
           </section>
         )}
 
         {step === 2 && (
           <section className="mt-12">
-            <h2 className="text-2xl font-semibold">Customize your solution</h2>
+            <h2 className="text-2xl font-semibold">Review your selection</h2>
 
-            <div className="mt-7 space-y-5">
-              {selected.map((item) => {
-                const service = services.find((s) => s.id === item.id);
-                if (!service) return null;
-
-                return (
-                  <div key={item.id} className="rounded-2xl border border-[#E1E3DA] bg-white p-6">
-                    <h3 className="text-xl font-semibold">{service.name}</h3>
-                    <p className="mt-2 text-sm text-[#777]">
-                      Base price: ${service.base.toLocaleString("en-US")}
-                    </p>
-
-                    <div className="mt-5 space-y-4">
-                      {service.options.map((option) => (
-                        <div key={option.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EEEEEA] pt-4">
-                          <label className="flex items-center gap-3 text-sm">
-                            <input
-                              type="checkbox"
-                              checked={item.options.includes(option.id)}
-                              onChange={() => toggleOption(item.id, option.id)}
-                              className="h-4 w-4 accent-[#9DBB29]"
-                            />
-                            {option.name}
-                          </label>
-
-                          <div className="flex items-center gap-3">
-                            {option.quantity && item.options.includes(option.id) && (
-                              <input
-                                type="number"
-                                min="1"
-                                value={item.quantities[option.id] || 1}
-                                onChange={(e) =>
-                                  updateQuantity(item.id, option.id, Number(e.target.value))
-                                }
-                                className="w-16 rounded-lg border border-[#DDD] p-2 text-sm"
-                              />
-                            )}
-                            <span className="text-sm font-medium">
-                              +${option.price.toLocaleString("en-US")}
-                              {option.quantity ? " each" : ""}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+            <div className="mt-7 space-y-4">
+              {chosenPackages.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E1E3DA] bg-white p-6"
+                >
+                  <div>
+                    <p className="text-sm text-[#777]">{item.categoryName}</p>
+                    <h3 className="mt-1 font-semibold">{item.name}</h3>
                   </div>
-                );
-              })}
+                  <p className="font-semibold">
+                    {priceRange(item[market])}
+                    {item.billing === "monthly" ? " / month" : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-7 rounded-2xl bg-[#20221F] p-7 text-white">
+              <p className="text-sm font-semibold text-[#B6D83C]">
+                Estimated pricing · {currency}
+              </p>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <p className="text-xs text-[#BFC1B8]">Project total</p>
+                  <p className="mt-2 text-2xl font-semibold">
+                    {totalRange(totals.project)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[#BFC1B8]">Monthly services</p>
+                  <p className="mt-2 text-2xl font-semibold">
+                    {totalRange(totals.monthly)}
+                  </p>
+                </div>
+              </div>
+              <p className="mt-5 text-xs leading-6 text-[#BFC1B8]">
+                These are provisional price ranges. Final pricing depends on
+                project requirements and MAETHOR approval.
+              </p>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <button onClick={() => setStep(1)} className="rounded-full border border-[#20221F] px-7 py-4 text-sm font-semibold">
+              <button
+                onClick={() => setStep(1)}
+                className="rounded-full border border-[#20221F] px-7 py-4 text-sm font-semibold"
+              >
                 ← Back
               </button>
-              <button onClick={() => setStep(3)} className="rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white">
+              <button
+                onClick={() => setStep(3)}
+                className="rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white"
+              >
                 Continue →
               </button>
             </div>
@@ -300,7 +356,9 @@ export default function SolutionBuilder() {
         {step === 3 && (
           <section className="mt-12 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <h2 className="text-2xl font-semibold">Tell us about your project</h2>
+              <h2 className="text-2xl font-semibold">
+                Tell us about your project
+              </h2>
 
               <div className="mt-7 space-y-5">
                 <label className="block text-sm font-medium">
@@ -337,7 +395,10 @@ export default function SolutionBuilder() {
               </div>
 
               <div className="mt-6 flex flex-wrap gap-3">
-                <button onClick={() => setStep(2)} className="rounded-full border border-[#20221F] px-7 py-4 text-sm font-semibold">
+                <button
+                  onClick={() => setStep(2)}
+                  className="rounded-full border border-[#20221F] px-7 py-4 text-sm font-semibold"
+                >
                   ← Back
                 </button>
                 <button
@@ -354,21 +415,33 @@ export default function SolutionBuilder() {
               <p className="text-xs font-semibold uppercase tracking-widest text-[#B6D83C]">
                 Project estimate
               </p>
-              <p className="mt-5 text-4xl font-semibold">
-                ${total.toLocaleString("en-US")}
-              </p>
-              <p className="mt-2 text-xs text-[#BFC1B8]">Preliminary estimate · USD</p>
+              <p className="mt-2 text-xs text-[#BFC1B8]">{currencyName}</p>
+
+              <div className="mt-5">
+                <p className="text-xs text-[#BFC1B8]">Project total</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {totalRange(totals.project)}
+                </p>
+              </div>
+
+              <div className="mt-5">
+                <p className="text-xs text-[#BFC1B8]">Monthly services</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  {totalRange(totals.monthly)}
+                </p>
+              </div>
 
               <div className="mt-7 border-t border-white/15 pt-5">
-                {selected.map((item) => (
+                {chosenPackages.map((item) => (
                   <p key={item.id} className="mb-3 text-sm text-[#E2E3DD]">
-                    {services.find((s) => s.id === item.id)?.name}
+                    {item.name}
                   </p>
                 ))}
               </div>
 
               <p className="mt-5 text-xs leading-6 text-[#BFC1B8]">
-                Final pricing is subject to requirements review and MAETHOR approval.
+                Final pricing is subject to requirements review and MAETHOR
+                approval.
               </p>
             </aside>
           </section>
