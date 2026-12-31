@@ -30,16 +30,26 @@ export async function getPageMetadata(
   cacheTag("site-settings");
 
   const titleKey = `${page}_meta_title${isArabic ? "_ar" : ""}`;
-  const descriptionKey = `${page}_meta_description${isArabic ? "_ar" : ""}`;
+const descriptionKey = `${page}_meta_description${isArabic ? "_ar" : ""}`;
 
-  const { data } = await supabasePublic
-    .from("site_settings")
-    .select("setting_key, setting_value")
-    .in("setting_key", [titleKey, descriptionKey]);
+const globalTitleKey = isArabic ? "meta_title_ar" : "meta_title";
+const globalDescriptionKey = isArabic
+  ? "meta_description_ar"
+  : "meta_description";
 
-  const settings = Object.fromEntries(
-    (data || []).map((item) => [item.setting_key, item.setting_value])
-  );
+const { data } = await supabasePublic
+  .from("site_settings")
+  .select("setting_key, setting_value")
+  .in("setting_key", [
+    titleKey,
+    descriptionKey,
+    globalTitleKey,
+    globalDescriptionKey,
+  ]);
+
+const settings = Object.fromEntries(
+  (data || []).map((item) => [item.setting_key, item.setting_value])
+);
 
   const englishPath = pagePaths[page] || "/";
   const arabicPath = page === "home" ? "/ar" : `/ar${pagePaths[page]}`;
