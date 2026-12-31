@@ -29,8 +29,15 @@ export async function getPageMetadata(
   "use cache";
   cacheTag("site-settings");
 
-  const titleKey = `${page}_meta_title${isArabic ? "_ar" : ""}`;
-const descriptionKey = `${page}_meta_description${isArabic ? "_ar" : ""}`;
+  title:
+  settings[titleKey]?.trim() ||
+  settings[globalTitleKey]?.trim() ||
+  fallback.title,
+
+description:
+  settings[descriptionKey]?.trim() ||
+  settings[globalDescriptionKey]?.trim() ||
+  fallback.description,
 
 const globalTitleKey = isArabic ? "meta_title_ar" : "meta_title";
 const globalDescriptionKey = isArabic
