@@ -153,21 +153,39 @@ export default function SolutionBuilder() {
   }
 
   function submitRequest() {
-    const summary = chosenPackages
-      .map((item) => {
-        const range = item[market];
-        return `${item.categoryName}: ${item.name} (${priceRange(range)}${item.billing === "monthly" ? " / month" : ""}
-      })
-      .join("\n");
+  const summary = chosenPackages
+    .map((item) => {
+      const range = item[market];
 
-    const subject = encodeURIComponent("MAETHOR Solution Request");
-    const body = encodeURIComponent(
-      `Market: ${market === "eg" ? "Egypt" : "Saudi Arabia"}\nCurrency: ${currency}\nCompany: ${company}\nEmail: ${email}\n\nSelected packages:\n${summary}\n\nProject estimate: ${totalRange(totals.project)}\nMonthly estimate: ${totalRange(totals.monthly)}\n\nProject details:\n${details}\n\nPlease review my requirements and prepare a quotation.`
-    );
+      return `${item.categoryName}: ${item.name} (${priceRange(range)}${
+        item.billing === "monthly" ? " / month" : ""
+      })`;
+    })
+    .join("\n");
 
-    window.location.href =
-      `mailto:maethor4ai@gmail.com?subject=${subject}&body=${body}`;
-  }
+  const subject = encodeURIComponent("MAETHOR Solution Request");
+
+  const body = encodeURIComponent(
+    `Market: ${market === "eg" ? "Egypt" : "Saudi Arabia"}
+Currency: ${currency}
+Company: ${company}
+Email: ${email}
+
+Selected packages:
+${summary}
+
+Project estimate: ${totalRange(totals.project)}
+Monthly estimate: ${totalRange(totals.monthly)}
+
+Project details:
+${details}
+
+Please review my requirements and prepare a quotation.`
+  );
+
+  window.location.href =
+    `mailto:maethor4ai@gmail.com?subject=${subject}&body=${body}`;
+}
 
   return (
     <main className="min-h-screen bg-[#F7F7F2] text-[#20221F]">
