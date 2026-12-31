@@ -19,7 +19,8 @@ const menu = [
   { label: "Projects", href: "/admin/projects", icon: "▣" },
   { label: "Users", href: "/admin/users", icon: "◈" },
   { label: "Blog Manager", href: "/admin/blog", icon: "▤" },
-  { label: "Services", href: "/admin/services", icon: "◇" },
+  { label: "Services & Packages", href: "/admin/packages", icon: "◇" },
+  { label: "Pricing", href: "/admin/pricing", icon: "＄" },
   { label: "Analytics", href: "/admin/analytics", icon: "↗" },
   { label: "Settings", href: "/admin/settings", icon: "⚙" },
 ];
