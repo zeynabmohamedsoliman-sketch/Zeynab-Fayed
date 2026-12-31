@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const supabase = createClient();
-
+  
 type Package = {
   id: string;
   name: string;
@@ -152,39 +152,34 @@ export default function SolutionBuilder() {
     return `${formatter.format(range.min)} – ${formatter.format(range.max)}`;
   }
 
-  function submitRequest() {
-  const summary = chosenPackages
-    .map((item) => {
-      const range = item[market];
+  async function submitRequest() {
+  const summary = chosenPackages.map((item) => ({
+    category: item.categoryName,
+    package: item.name,
+    billing: item.billing,
+    price: item[market],
+  }));
 
-      return `${item.categoryName}: ${item.name} (${priceRange(range)}${
-        item.billing === "monthly" ? " / month" : ""
-      })`;
-    })
-    .join("\n");
+  const { error } = await supabase
+    .from("quotation_requests")
+    .insert({
+      company,
+      email,
+      market,
+      currency,
+      selected_packages: summary,
+      project_estimate: totalRange(totals.project),
+      monthly_estimate: totalRange(totals.monthly),
+      project_details: details,
+    });
 
-  const subject = encodeURIComponent("MAETHOR Solution Request");
+  if (error) {
+    alert("Unable to submit your request. Please try again.");
+    console.error(error);
+    return;
+  }
 
-  const body = encodeURIComponent(
-    `Market: ${market === "eg" ? "Egypt" : "Saudi Arabia"}
-Currency: ${currency}
-Company: ${company}
-Email: ${email}
-
-Selected packages:
-${summary}
-
-Project estimate: ${totalRange(totals.project)}
-Monthly estimate: ${totalRange(totals.monthly)}
-
-Project details:
-${details}
-
-Please review my requirements and prepare a quotation.`
-  );
-
-  window.location.href =
-    `mailto:maethor4ai@gmail.com?subject=${subject}&body=${body}`;
+  alert("Your quotation request has been submitted successfully!");
 }
 
   return (
@@ -441,7 +436,7 @@ Please review my requirements and prepare a quotation.`
                   ← Back
                 </button>
                 <button
-                  onClick={submitRequest}
+                  onClick={() => void submitRequest()}
                   disabled={!company.trim() || !email.trim()}
                   className="rounded-full bg-[#20221F] px-8 py-4 text-sm font-semibold text-white disabled:opacity-30"
                 >
