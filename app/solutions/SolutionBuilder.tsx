@@ -1,83 +1,41 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+const supabase = createClient();
 
 type Package = {
   id: string;
   name: string;
   eg: [number, number | null];
   sa: [number, number | null];
-  billing?: "monthly";
+  billing: "monthly" | "project";
 };
 
-const categories: {
+type ServicePackageRow = {
   id: string;
-  name: string;
-  packages: Package[];
-}[] = [
-  {
-    id: "web",
-    name: "Web Development & Growth",
-    packages: [
-      { id: "landing", name: "Landing Page", eg: [8000, 12000], sa: [1800, 3000] },
-      { id: "business", name: "Business Website", eg: [22000, 35000], sa: [4500, 7000] },
-      { id: "premium", name: "Premium Custom Website", eg: [40000, 70000], sa: [8000, 14000] },
-      { id: "ecommerce", name: "E-commerce Website", eg: [35000, 65000], sa: [7000, 13000] },
-      { id: "webapp", name: "Custom Web App MVP", eg: [90000, null], sa: [18000, null] },
-    ],
-  },
-  {
-    id: "automation",
-    name: "Intelligent Automation",
-    packages: [
-      { id: "workflow", name: "Workflow Starter", eg: [18000, 30000], sa: [3000, 6000] },
-      { id: "business-auto", name: "Business Automation", eg: [35000, 65000], sa: [7000, 12000] },
-      { id: "intelligent", name: "Intelligent Automation System", eg: [70000, 120000], sa: [13000, 25000] },
-    ],
-  },
-  {
-    id: "agents",
-    name: "AI Agents",
-    packages: [
-      { id: "business-agent", name: "AI Business Agent", eg: [25000, 45000], sa: [5000, 9000] },
-      { id: "advanced-agent", name: "Advanced AI Agent", eg: [50000, 90000], sa: [10000, 18000] },
-    ],
-  },
-  {
-    id: "gtm",
-    name: "GTM Engineering",
-    packages: [
-      { id: "foundation", name: "GTM Foundation", eg: [35000, 50000], sa: [5000, 8000] },
-      { id: "intelligence", name: "GTM Intelligence", eg: [55000, 90000], sa: [10000, 16000] },
-      { id: "operations", name: "GTM Operations System", eg: [90000, 160000], sa: [18000, 28000] },
-    ],
-  },
-  {
-    id: "seo",
-    name: "SEO & Growth",
-    packages: [
-      { id: "seo-foundation", name: "SEO Foundation", eg: [7000, 10000], sa: [1500, 2500], billing: "monthly" },
-      { id: "seo-growth", name: "SEO Growth", eg: [12000, 18000], sa: [2800, 4500], billing: "monthly" },
-      { id: "seo-advanced", name: "SEO Advanced", eg: [20000, 32000], sa: [5000, 7500], billing: "monthly" },
-    ],
-  },
-  {
-    id: "content",
-    name: "Content Strategy",
-    packages: [
-      { id: "content-strategy", name: "Content Strategy Project", eg: [8000, 12000], sa: [1500, 2500] },
-    ],
-  },
-  {
-    id: "video",
-    name: "AI Video Production",
-    packages: [
-      { id: "video-4", name: "4 Videos", eg: [8000, 12000], sa: [1800, 3000] },
-      { id: "video-8", name: "8 Videos", eg: [15000, 22000], sa: [3500, 5500] },
-      { id: "video-12", name: "12 Videos", eg: [22000, 32000], sa: [5500, 8000] },
-    ],
-  },
+  service_key: string;
+  package_key: string;
+  package_name: string;
+  egypt_min: number;
+  egypt_max: number | null;
+  saudi_min: number;
+  saudi_max: number | null;
+  billing: "monthly" | "project";
+  is_active: boolean;
+  sort_order: number;
+};
+
+const serviceCategories = [
+  { id: "web-development", name: "Web Development & Growth" },
+  { id: "ai-automation", name: "Intelligent Automation" },
+  { id: "ai-agents", name: "AI Agents" },
+  { id: "gtm-engineering", name: "GTM Engineering" },
+  { id: "seo", name: "SEO & Growth" },
+  { id: "content-strategy", name: "Content Strategy" },
+  { id: "ai-video", name: "AI Video Production" },
 ];
 type Market = "eg" | "sa";
 
@@ -88,6 +46,53 @@ export default function SolutionBuilder() {
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
+
+  const [packages, setPackages] = useState<ServicePackageRow[]>([]);
+  const [loadingPackages, setLoadingPackages] = useState(true);
+  const [packagesError, setPackagesError] = useState("");
+
+  useEffect(() => {
+    async function loadPackages() {
+      setLoadingPackages(true);
+      setPackagesError("");
+
+      const { data, error } = await supabase
+        .from("service_packages")
+        .select(
+          "id, service_key, package_key, package_name, egypt_min, egypt_max, saudi_min, saudi_max, billing, is_active, sort_order"
+        )
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true });
+
+      if (error) {
+        setPackagesError("Unable to load packages. Please try again later.");
+        setLoadingPackages(false);
+        return;
+      }
+
+      setPackages((data || []) as ServicePackageRow[]);
+      setLoadingPackages(false);
+    }
+
+    loadPackages();
+  }, []);
+
+  const categories = useMemo(() => {
+    return serviceCategories
+      .map((service) => ({
+        ...service,
+        packages: packages
+          .filter((item) => item.service_key === service.id)
+          .map((item) => ({
+            id: item.package_key,
+            name: item.package_name,
+            eg: [Number(item.egypt_min), item.egypt_max === null ? null : Number(item.egypt_max)] as [number, number | null],
+            sa: [Number(item.saudi_min), item.saudi_max === null ? null : Number(item.saudi_max)] as [number, number | null],
+            billing: item.billing,
+          })),
+      }))
+      .filter((service) => service.packages.length > 0);
+  }, [packages]);
 
   const currency = market === "eg" ? "EGP" : "SAR";
   const currencyName = market === "eg" ? "Egyptian Pound" : "Saudi Riyal";
@@ -107,7 +112,7 @@ export default function SolutionBuilder() {
       const item = category.packages.find((p) => p.id === packageId);
       return item ? [{ ...item, categoryName: category.name }] : [];
     });
-  }, [selected]);
+  },[selected, categories]);
 
   const totals = useMemo(() => {
     return chosenPackages.reduce(
@@ -151,7 +156,7 @@ export default function SolutionBuilder() {
     const summary = chosenPackages
       .map((item) => {
         const range = item[market];
-        return `${item.categoryName}: ${item.name} (${priceRange(range)}${item.billing ? " / month" : ""})`;
+        return `${item.categoryName}: ${item.name} (${priceRange(range)}${item.billing === "monthly" ? " / month" : ""}
       })
       .join("\n");
 
@@ -233,6 +238,23 @@ export default function SolutionBuilder() {
             <p className="mt-2 text-sm text-[#777]">
               Select one package from each service category.
             </p>
+{loadingPackages && (
+  <p className="mt-6 text-sm text-[#777]">
+    Loading available packages...
+  </p>
+)}
+
+{packagesError && (
+  <p className="mt-6 text-sm text-red-600">
+    {packagesError}
+  </p>
+)}
+
+{!loadingPackages && !packagesError && categories.length === 0 && (
+  <p className="mt-6 text-sm text-[#777]">
+    No active packages are currently available.
+  </p>
+)}
 
             <div className="mt-8 space-y-8">
               {categories.map((category) => (
