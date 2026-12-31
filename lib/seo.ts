@@ -62,8 +62,16 @@ const settings = Object.fromEntries(
   const arabicPath = page === "home" ? "/ar" : `/ar${pagePaths[page]}`;
 
   return {
-    title: settings[titleKey]?.trim() || fallback.title,
-    description: settings[descriptionKey]?.trim() || fallback.description,
+        title:
+      settings[titleKey]?.trim() ||
+      settings[globalTitleKey]?.trim() ||
+      fallback.title,
+
+    description:
+      settings[descriptionKey]?.trim() ||
+      settings[globalDescriptionKey]?.trim() ||
+      fallback.description,
+
     alternates: {
       canonical: isArabic ? arabicPath : englishPath,
       languages: {
@@ -73,4 +81,3 @@ const settings = Object.fromEntries(
       },
     },
   };
-}
